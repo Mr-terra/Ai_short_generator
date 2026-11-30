@@ -1,0 +1,12 @@
+{
+  "timezone": "Europe/Paris",
+  "slots": {
+    "01": "monday 18:00",
+    "02": "tuesday 18:00",
+    "03": "wednesday 18:00",
+    "04": "thursday 18:00",
+    "05": "sunday 18:00"
+  },
+  "platforms": ["YouTube", "TikTok", "Facebook", "Instagram"],
+  "youtube_settings": "Category: Science & Technology. Audience: not made for kids. Altered or synthetic content: yes (AI voice)."
+}

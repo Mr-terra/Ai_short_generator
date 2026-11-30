@@ -16,6 +16,7 @@ Before each workflow, re-read the relevant files in `channel/` and apply them:
 | `channel/script-structure.md` | narrative skeleton of each episode type |
 | `channel/editorial-rules.md` | variety, accuracy, preferred sources, limits |
 | `channel/media.md` | allowed images, music, voices, fonts and their licences |
+| `channel/publishing.json` | publishing slot of each episode, timezone, platforms (upload pack) |
 | `config.json` | voice engine, voice, speed, video rendering, subtitles, duration bounds (technical) |
 
 - **Talk to the user in `conversation_language`.** Write scripts, titles and descriptions in
@@ -94,7 +95,11 @@ Fix and summarize the changes.
 1. Run `.venv/Scripts/python.exe make_short.py weeks/YYYY-Www [weeks/YYYY-Www ...]`.
 2. Report scenes without an image, durations outside the bounds (`config.json`) or errors,
    and propose a fix.
-3. Never publish anything yourself. Once the user confirms publication,
+3. Build the upload pack: `.venv/Scripts/python.exe upload_pack.py YYYY-MM` (videos renamed by
+   slot + `output/upload/YYYY-MM/UPLOAD.md` with the text to paste per platform; slots in
+   `channel/publishing.json`). The user uploads and schedules by hand with each platform's own
+   scheduler: no API, no browser automation (platform terms forbid automated access).
+4. Never publish anything yourself. Once the user confirms publication,
    run `.venv/Scripts/python.exe archive.py publish YYYY-Www [NN ...]`.
 
 ## Installation

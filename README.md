@@ -47,6 +47,7 @@ Chatterbox runs best on an NVIDIA GPU; on CPU, set `"tts": "kokoro"` for speed.
 | `channel/script-structure.md` | the narrative skeleton of the scripts |
 | `channel/editorial-rules.md` | accuracy rules and preferred sources |
 | `channel/media.md` | allowed sources of images, music, voices and their licences |
+| `channel/publishing.json` | publishing slot of each episode (day, time, timezone) and platforms, used by `upload_pack.py`; uploads are done by hand with each platform's scheduler |
 | `topics/backlog.md` | your pool of themes and topics (created from `topics/backlog.example.md` by `setup.ps1`) |
 | `topics/archive.md` | every topic already planned, written or published, so none is used twice (created by `archive.py`) |
 | `config.json` | voice engine, voice, speed, resolution, subtitles, music, duration bounds |
@@ -92,6 +93,7 @@ Claude never publishes anything itself.
 ## Using it without Claude
 ```powershell
 .venv\Scripts\python.exe make_short.py weeks\example\01-pathfinder.json  # one script (the example)
+.venv\Scripts\python.exe upload_pack.py 2026-12                           # upload pack of a month
 .venv\Scripts\python.exe make_short.py weeks\2026-W49 weeks\2026-W50        # whole weeks
 .venv\Scripts\python.exe make_short.py weeks\2026-W49 --voice am_michael    # try another Kokoro voice
 ```
@@ -138,6 +140,7 @@ src/          voice (voice.py, tts_chatterbox.py, tts_voicebox.py, timing.py), i
 voicebox/     Voicebox (git submodule, optional)
 make_short.py entry point
 archive.py    topic archive: check duplicates, add, sync, mark published
+upload_pack.py monthly upload pack: videos renamed by slot + UPLOAD.md checklist with texts to paste
 plan_month.py planning facts for a month (ISO weeks, backlog, closings used); used by the plan-month skill
 .claude/skills/plan-month/  Claude Code skill: the "Plan the month" pipeline
 config.json   technical settings
