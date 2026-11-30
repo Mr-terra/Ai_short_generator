@@ -1,0 +1,14 @@
+# Chatterbox TTS (Resemble AI, MIT code + MIT weights), for "tts": "chatterbox" in config.json.
+# chatterbox-tts itself is installed with --no-deps (it pins old torch/numpy and pulls optional
+# multilingual extras, one of them GPL); see setup.ps1 / README:
+#   .venv/Scripts/python.exe -m pip install --no-deps chatterbox-tts==0.1.7
+#   .venv/Scripts/python.exe -m pip install -r requirements-chatterbox.txt
+conformer==0.3.2         # MIT
+diffusers>=0.29.0        # Apache-2.0
+omegaconf                # BSD-3-Clause
+s3tokenizer              # Apache-2.0
+resemble-perth>=1.0.0    # MIT (inaudible watermark)
+librosa>=0.11.0          # ISC
+pyloudnorm               # MIT
+safetensors              # Apache-2.0
+faster-whisper           # MIT, word timings for subtitles

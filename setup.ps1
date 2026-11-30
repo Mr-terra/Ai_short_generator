@@ -64,6 +64,13 @@ Step "Project dependencies (requirements.txt)"
 & $venvPy -m pip install -r requirements.txt --quiet
 if ($LASTEXITCODE -ne 0) { Fail "pip install -r requirements.txt failed" }
 
+Step "Chatterbox voice engine (requirements-chatterbox.txt)"
+# --no-deps: chatterbox-tts pins an old torch/numpy and pulls optional extras (one is GPL)
+& $venvPy -m pip install --no-deps chatterbox-tts==0.1.7 --quiet
+if ($LASTEXITCODE -ne 0) { Fail "chatterbox-tts install failed" }
+& $venvPy -m pip install -r requirements-chatterbox.txt --quiet
+if ($LASTEXITCODE -ne 0) { Fail "pip install -r requirements-chatterbox.txt failed" }
+
 if ($cuda) {
     $ok = & $venvPy -c "import torch; print(torch.cuda.is_available())" 2>$null
     if ($ok -ne "True") {

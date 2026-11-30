@@ -24,3 +24,5 @@ Third-party components keep their own licences:
 - assets/fonts/Montserrat-ExtraBold.ttf: SIL Open Font License 1.1 (assets/fonts/OFL.txt)
 - voicebox/ (git submodule): MIT, https://github.com/jamiepine/voicebox
 - Kokoro-82M model weights: Apache-2.0, downloaded at runtime
+- Chatterbox (chatterbox-tts code and ResembleAI/chatterbox weights): MIT, downloaded at runtime
+- assets/voices/narrator.wav: synthetic reference voice generated with Kokoro-82M (Apache-2.0)

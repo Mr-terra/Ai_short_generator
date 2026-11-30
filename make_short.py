@@ -78,6 +78,8 @@ def check_language(cfg):
         print(f"[!] Video language is {lang} but Kokoro lang_code is '{cfg['lang_code']}': use {hint}")
     if cfg.get("tts") == "voicebox" and cfg.get("voicebox_language") != vb_code:
         print(f"[!] Video language is {lang}: set voicebox_language to '{vb_code}'")
+    if cfg.get("tts") == "chatterbox" and lang != "english":
+        print(f'[!] Video language is {lang} but the Chatterbox engine here is English only: use tts "kokoro" or "voicebox"')
 
 
 def main():

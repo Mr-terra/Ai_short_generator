@@ -8,7 +8,9 @@ The bundled example is an English-language channel about embedded software ("Neu
 Everything is configurable in `channel/` so you can build your own channel.
 
 ## What the pipeline does
-1. **Voice**: [Kokoro](https://github.com/hexgrad/kokoro) locally (NVIDIA GPU or CPU), with per-word timestamps.
+1. **Voice**: [Chatterbox](https://github.com/resemble-ai/chatterbox) locally (expressive, MIT), cloning a reference clip
+   made with [Kokoro](https://github.com/hexgrad/kokoro); or Kokoro alone (fast, per-word timestamps).
+   Micro pauses are added between sentences automatically.
    Optional: any commercially licensed engine of [Voicebox](https://github.com/jamiepine/voicebox).
 2. **Images**: automatic search and download from the [NASA Image Library](https://images.nasa.gov),
    or your own images.
@@ -30,6 +32,10 @@ cd Ai_short_generator
 powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 Or, in Claude Code: **"Install the project"**.
+
+`setup.ps1` also installs the Chatterbox voice engine (`chatterbox-tts` with `--no-deps`, then
+`requirements-chatterbox.txt`). The first render downloads its weights (~3 GB) from Hugging Face.
+Chatterbox runs best on an NVIDIA GPU; on CPU, set `"tts": "kokoro"` for speed.
 
 ## Configure your channel
 | File | Edit it to… |
@@ -56,11 +62,12 @@ Kokoro voices exist for English, Spanish, French, Hindi, Italian, Japanese, Port
 ### `config.json`
 | Key | Purpose |
 |---|---|
-| `tts` | `"kokoro"` (default) or `"voicebox"` |
+| `tts` | `"chatterbox"` (default), `"kokoro"` or `"voicebox"` |
+| `chatterbox_voice`, `chatterbox_exaggeration`, `chatterbox_cfg_weight`, `chatterbox_seed` | Chatterbox: reference clip whose timbre is copied (your own voice or a synthetic one only), expressiveness (0.5 = natural, higher = more animated, higher pitch), pacing/adherence to the reference, fixed seed |
 | `voice`, `lang_code` | Kokoro voice (`bm_george` = British male) and language (`a` US English, `b` UK English, `e` es, `f` fr, `h` hi, `i` it, `j` ja, `p` pt-br, `z` zh) |
 | `speed` | voice speed (1.0 = normal; Kokoro only) |
 | `pause_marker` | silence (s) inserted by a `[pause]` marker in a narration, e.g. before the call to action |
-| `sentence_pause` | micro pause (s) added automatically between sentences (`. ! ? …` followed by a new sentence); 0 = off |
+| `sentence_pause` | micro pause (s) added automatically between sentences (`. ! ? …` followed by a new sentence); 0 = off. No pause between two very short sentences (under `sentence_pause_min_words`, default 3) so beats like "Then again. And again!" keep their rhythm |
 | `voicebox_url`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`, `voicebox_seed`, `voicebox_instruct` | Voicebox server, voice profile name, engine, language code, fixed seed (keeps a designed voice identical across scenes), optional delivery instruction |
 | `width`, `height`, `fps` | video format |
 | `zoom` | amplitude of the slow zoom on images |
@@ -124,7 +131,7 @@ channel/      channel settings (language, identity, domains, schedule, rules, me
 topics/       topic pool, published topics
 plans/        monthly plans
 weeks/        JSON scripts, one ISO week per folder
-src/          voice (voice.py, tts_voicebox.py), images (images.py), subtitles (subtitles.py), rendering (render.py)
+src/          voice (voice.py, tts_chatterbox.py, tts_voicebox.py, timing.py), images (images.py), subtitles (subtitles.py), rendering (render.py)
 voicebox/     Voicebox (git submodule, optional)
 make_short.py entry point
 config.json   technical settings

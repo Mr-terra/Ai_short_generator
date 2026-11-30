@@ -2,6 +2,8 @@
 - "kokoro"   : Kokoro-82M in-process (default, Apache-2.0, word timestamps included)
 - "voicebox" : a running Voicebox server (see voicebox/ and src/tts_voicebox.py),
                word timestamps recovered with faster-whisper
+- "chatterbox": Chatterbox in-process (MIT), expressive voice cloned from a reference clip,
+               word timestamps recovered with faster-whisper (src/tts_chatterbox.py)
 """
 import re
 
@@ -51,17 +53,29 @@ def strip_markers(text):
 
 
 def add_sentence_pauses(text, cfg):
-    """Insert "[pause=X]" between sentences (X = config "sentence_pause"; 0 or missing = off)."""
+    """Insert "[pause=X]" between sentences (X = config "sentence_pause"; 0 or missing = off).
+
+    Between two very short sentences (both under "sentence_pause_min_words", default 3) there is
+    no pause, to keep rapid-fire beats like "Then again. And again!" in rhythm; the pause comes
+    after the last one.
+    """
     gap = cfg.get("sentence_pause", 0)
     if not gap:
         return text
-
-    def rep(m):
-        if m.group(1).lower().lstrip("\"'“‘(") in ABBREVIATIONS:
-            return m.group(0)
-        return f"{m.group(1)} [pause={gap}] "
-
-    return SENTENCE_END_RE.sub(rep, text)
+    min_words = cfg.get("sentence_pause_min_words", 3)
+    cuts = [m for m in SENTENCE_END_RE.finditer(text)
+            if m.group(1).lower().lstrip("\"'“‘(") not in ABBREVIATIONS]
+    bounds = [0] + [m.end() for m in cuts]
+    ends = [m.end(1) for m in cuts] + [len(text)]
+    # word count of each sentence, ignoring text before a [pause] marker inside it
+    sizes = [len(PAUSE_RE.split(text[a:b])[-1].split()) for a, b in zip(bounds, ends)]
+    out = []
+    for i, m in enumerate(cuts):
+        out.append(text[bounds[i]:m.end(1)])
+        short_pair = sizes[i] < min_words and sizes[i + 1] < min_words
+        out.append(" " if short_pair else f" [pause={gap}] ")
+    out.append(text[bounds[-1]:])
+    return "".join(out)
 
 
 def _engine(cfg):
@@ -71,6 +85,9 @@ def _engine(cfg):
     if engine == "voicebox":
         from src import tts_voicebox
         return tts_voicebox.synth
+    if engine == "chatterbox":
+        from src import tts_chatterbox
+        return tts_chatterbox.synth
     raise ValueError(f'Unknown "tts" engine in config.json: {engine}')
 
 

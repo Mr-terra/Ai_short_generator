@@ -20,7 +20,12 @@
 - Essential for Shorts longer than 60 s: music claimed by Content ID gets them blocked.
 
 ## Voices
-- Kokoro (default): Apache-2.0 weights, preset voices, commercial use allowed.
+- Chatterbox (current engine, Resemble AI): MIT code and MIT weights, commercial use allowed.
+  It copies the timbre of `assets/voices/narrator.wav`, a clip generated with Kokoro (blend of
+  bm_lewis and bm_fable, Apache-2.0), so no real person's voice is used. Its audio carries an
+  inaudible Perth watermark (marks the audio as AI-generated; no effect on monetization).
+  Optional multilingual extras are not installed (pykakasi is GPL).
+- Kokoro: Apache-2.0 weights, preset voices, commercial use allowed.
 - Voicebox: only engines whose weights allow commercial use are accepted by
   `src/tts_voicebox.py` (Kokoro, Qwen3-TTS family, LuxTTS, Chatterbox).
   OmniVoice (CC-BY-NC) and TADA (Llama community licence) are refused.

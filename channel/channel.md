@@ -31,6 +31,7 @@ Tell a true story with suspense, then explain the technology.
 - Vertical 9:16.
 - Target duration: **55 to 75 seconds** (also enforced in `config.json`: `min_duration`, `max_duration`).
 - Length: **130 to 170 words** for the current voice and speed in `config.json`
-  (`bm_george`, speed 1.1 ≈ 2.45 words/s). If you change the voice or the speed,
+  (Chatterbox, narrator.wav reference, exaggeration 0.5, sentence pauses 0.3 s
+  ≈ 2.4 words/s: Pathfinder, 149 words = 62.3 s). If you change the voice or the speed,
   recompute: words ≈ duration × rate measured on a render.
 - 5 to 7 scenes per script, one idea per scene.
