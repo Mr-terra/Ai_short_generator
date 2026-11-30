@@ -81,14 +81,17 @@ def main():
 
     pub = published()
     themes = backlog_themes()
-    print(f"\n# Backlog: {len(themes)} themes\n")
+    this_month = {label for label, _, _ in weeks}
+    taken = [name for name, _, topics in themes
+             if any(m not in this_month for t, _, _ in topics for m in re.findall(r"📅\s*(\S+)", t))]
+    print(f"\n# Backlog: {len(themes)} themes ({len(taken)} already planned in another month)\n")
     for name, domain, topics in themes:
-        print(f"## {name} [{domain}] ({len(topics)} topics)")
+        print(f"## {name} [{domain}] ({len(topics)} topics)" + (" ALREADY PLANNED" if name in taken else ""))
         for t, adv, written in topics:
             flag = " PUBLISHED - do not reuse" if any(p and p in norm(t) for p in pub) else ""
             flag += " (script written)" if written else ""
             print(f"  - {t}{flag}")
-    left = len(themes) - len(weeks)
+    left = len(themes) - len(taken) - len(weeks)
     if left < 5:
         print(f"\n[!] Only {max(left, 0)} themes would remain after this month: expand topics/backlog.md "
               f"(rule: at least 5 themes).")

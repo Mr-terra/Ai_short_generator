@@ -10,3 +10,9 @@ assets/music/*
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Channel content stays local: monthly plans, topic pool and archive (examples are committed)
+plans/*.md
+!plans/example-plan.md
+topics/backlog.md
+topics/archive.md
