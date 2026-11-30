@@ -46,6 +46,8 @@ def norm(s):
 def backlog_themes():
     """[(theme, domain, [(topic, advanced, written)])] from topics/backlog.md."""
     f = ROOT / "topics" / "backlog.md"
+    if not f.exists():
+        sys.exit("[X] topics/backlog.md is missing: copy topics/backlog.example.md to it, then edit the themes.")
     themes = []
     for line in f.read_text(encoding="utf-8").splitlines():
         m = re.match(r"##\s+(.+?)\s*(?:\(([^)]+)\))?\s*$", line)

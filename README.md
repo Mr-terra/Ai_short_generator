@@ -47,9 +47,12 @@ Chatterbox runs best on an NVIDIA GPU; on CPU, set `"tts": "kokoro"` for speed.
 | `channel/script-structure.md` | the narrative skeleton of the scripts |
 | `channel/editorial-rules.md` | accuracy rules and preferred sources |
 | `channel/media.md` | allowed sources of images, music, voices and their licences |
-| `topics/backlog.md` | your pool of themes and topics |
-| `topics/archive.md` | every topic already planned, written or published, so none is used twice (empty its table for a new channel) |
+| `topics/backlog.md` | your pool of themes and topics (created from `topics/backlog.example.md` by `setup.ps1`) |
+| `topics/archive.md` | every topic already planned, written or published, so none is used twice (created by `archive.py`) |
 | `config.json` | voice engine, voice, speed, resolution, subtitles, music, duration bounds |
+
+`plans/*.md`, `topics/backlog.md` and `topics/archive.md` are your channel's content: they stay local
+(`.gitignore`). `plans/example-plan.md` and `topics/*.example.md` show their format.
 
 ### `channel/language.json`
 ```json

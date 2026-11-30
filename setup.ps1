@@ -86,7 +86,8 @@ Step "Folders"
 foreach ($d in "topics", "plans", "weeks", "channel", "assets\music", "assets\fonts", "cache\images", "output") {
     New-Item -ItemType Directory -Force $d | Out-Null
 }
-Ok "Folders ready"
+if (-not (Test-Path "topicsacklog.md")) { Copy-Item "topicsacklog.example.md" "topicsacklog.md" }
+Ok "Folders ready (topicsacklog.md created from the example if missing)"
 
 # 7. Voice test
 Step "Voice test (Kokoro, downloads the model on first run)"

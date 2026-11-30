@@ -29,6 +29,9 @@ Before each workflow, re-read the relevant files in `channel/` and apply them:
 
 ## Content files
 - `topics/backlog.md`: pool of themes and topics. Expand it when it drops below 5 themes.
+  If missing, create it from `topics/backlog.example.md`.
+- Channel content stays local (in .gitignore, never committed): `plans/*.md`, `topics/backlog.md`,
+  `topics/archive.md`. Only the examples (`plans/example-plan.md`, `topics/*.example.md`) are in git.
 - `topics/archive.md`: every topic ever planned, written or published (status column). Never reuse
   a topic listed there. Managed with `archive.py` (`check`, `add`, `sync`, `publish`, `list`).
 - `plans/YYYY-MM.md`: monthly plan (weeks, themes, topics, news, facts to check,
