@@ -3,6 +3,7 @@
   "voice": "bm_george",
   "lang_code": "b",
   "speed": 1.1,
+  "pause_marker": 0.9,
   "voicebox_url": "http://127.0.0.1:17493",
   "voicebox_profile": "Narrator",
   "voicebox_engine": "qwen",

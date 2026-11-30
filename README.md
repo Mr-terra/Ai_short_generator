@@ -59,6 +59,7 @@ Kokoro voices exist for English, Spanish, French, Hindi, Italian, Japanese, Port
 | `tts` | `"kokoro"` (default) or `"voicebox"` |
 | `voice`, `lang_code` | Kokoro voice (`bm_george` = British male) and language (`a` US English, `b` UK English, `e` es, `f` fr, `h` hi, `i` it, `j` ja, `p` pt-br, `z` zh) |
 | `speed` | voice speed (1.0 = normal; Kokoro only) |
+| `pause_marker` | silence (s) inserted by a `[pause]` marker in a narration, e.g. before the call to action |
 | `voicebox_url`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`, `voicebox_instruct` | Voicebox server, voice profile name, engine, language code, optional delivery instruction |
 | `width`, `height`, `fps` | video format |
 | `zoom` | amplitude of the slow zoom on images |

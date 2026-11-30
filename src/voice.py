@@ -3,11 +3,15 @@
 - "voicebox" : a running Voicebox server (see voicebox/ and src/tts_voicebox.py),
                word timestamps recovered with faster-whisper
 """
+import re
+
 import numpy as np
 import soundfile as sf
 
 SR = 24000
 PAUSE = 0.25  # silence after each scene (seconds)
+# "[pause]" or "[pause=1.2]" inside a narration inserts a silence (default: config "pause_marker").
+PAUSE_RE = re.compile(r"\[pause(?:=([\d.]+))?\]", re.I)
 _pipelines = {}
 
 
@@ -37,23 +41,54 @@ def _kokoro(text, cfg):
     return np.concatenate(parts), SR, words
 
 
+def strip_markers(text):
+    """Narration text without [pause] markers (for subtitles fallback and word counts)."""
+    return " ".join(PAUSE_RE.sub(" ", text).split())
+
+
+def _engine(cfg):
+    engine = cfg.get("tts", "kokoro")
+    if engine == "kokoro":
+        return _kokoro
+    if engine == "voicebox":
+        from src import tts_voicebox
+        return tts_voicebox.synth
+    raise ValueError(f'Unknown "tts" engine in config.json: {engine}')
+
+
+def _resample(audio, sr):
+    if sr == SR:
+        return audio
+    x = np.linspace(0, len(audio) - 1, int(len(audio) * SR / sr))
+    return np.interp(x, np.arange(len(audio)), audio).astype(np.float32)
+
+
 def synth(text, cfg, out_path):
     """Generate the voice for one scene and write a .wav.
 
     Returns (duration_s, words) where words is a list of (text, start_s, end_s)
     timed from the start of the scene.
     """
-    engine = cfg.get("tts", "kokoro")
-    if engine == "kokoro":
-        audio, sr, words = _kokoro(text, cfg)
-    elif engine == "voicebox":
-        from src import tts_voicebox
-        audio, sr, words = tts_voicebox.synth(text, cfg)
-    else:
-        raise ValueError(f'Unknown "tts" engine in config.json: {engine}')
-    audio = np.concatenate([audio, np.zeros(int(PAUSE * sr))]).astype(np.float32)
-    if sr != SR:  # keep one sample rate for the whole narration track
-        x = np.linspace(0, len(audio) - 1, int(len(audio) * SR / sr))
-        audio = np.interp(x, np.arange(len(audio)), audio).astype(np.float32)
+    fn = _engine(cfg)
+    # Split on [pause] markers: parts are spoken separately, with a silence in between
+    pieces, pauses, last = [], [], 0
+    for m in PAUSE_RE.finditer(text):
+        pieces.append(text[last:m.start()])
+        pauses.append(float(m.group(1)) if m.group(1) else cfg.get("pause_marker", 0.9))
+        last = m.end()
+    pieces.append(text[last:])
+
+    chunks, words, offset = [], [], 0.0
+    for i, piece in enumerate(pieces):
+        if piece.strip():
+            audio, sr, w = fn(piece.strip(), cfg)
+            audio = _resample(audio.astype(np.float32), sr)
+            words += [(t, s + offset, e + offset) for t, s, e in w]
+            chunks.append(audio)
+            offset += len(audio) / SR
+        gap = pauses[i] if i < len(pauses) else PAUSE
+        chunks.append(np.zeros(int(gap * SR), dtype=np.float32))
+        offset += gap
+    audio = np.concatenate(chunks)
     sf.write(out_path, audio, SR)
     return len(audio) / SR, words

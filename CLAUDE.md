@@ -70,10 +70,13 @@ Follow the "Installation" section below.
 4. Count the words of each script and check they are within the range of `channel/channel.md`.
 5. In the monthly plan, for each script: the 3 most important facts to check with their source,
    the facts dropped, and the technical concepts explained in one sentence (conversation language).
+6. Add the script's call to action to the plan's "Closings used" list (no repeats within a month).
+   Word counts exclude `[pause]` markers.
 
 ### "Review"
 Read each script like a critic: coherent story? facts sourced? news dates correct?
-word count? hooks and closings varied over the whole month? technical terms explained?
+word count? hooks and closings varied over the whole month (and a `[pause]` before each
+call to action)? technical terms explained?
 Fix and summarize the changes.
 
 ### "Produce the month" (or "Produce week YYYY-Www")

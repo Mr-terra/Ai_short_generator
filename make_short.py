@@ -11,7 +11,7 @@ import soundfile as sf
 
 from src.images import fetch_nasa_image
 from src.render import render
-from src.voice import SR, synth
+from src.voice import SR, strip_markers, synth
 
 
 def make(script_path: Path, cfg):
@@ -34,7 +34,7 @@ def make(script_path: Path, cfg):
                 print(f"  [!] Scene {i}: image not found ({e})")
         if img is None:
             print(f"  [!] Scene {i}: no image, dark background used")
-        scenes.append({"text": sc["narration"], "duration": dur, "image": img, "words": words})
+        scenes.append({"text": strip_markers(sc["narration"]), "duration": dur, "image": img, "words": words})
         print(f"  Scene {i}: {dur:.1f} s")
 
     total = sum(s["duration"] for s in scenes)
