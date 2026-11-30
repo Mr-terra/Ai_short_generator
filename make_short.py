@@ -1,5 +1,5 @@
 """Usage:
-  python make_short.py weeks/2026-W49/01-pathfinder.json
+  python make_short.py weeks/example/01-pathfinder.json
   python make_short.py weeks/2026-W49 weeks/2026-W50   (all scripts in each folder)
 """
 import argparse

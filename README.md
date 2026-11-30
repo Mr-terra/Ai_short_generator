@@ -51,8 +51,8 @@ Chatterbox runs best on an NVIDIA GPU; on CPU, set `"tts": "kokoro"` for speed.
 | `topics/archive.md` | every topic already planned, written or published, so none is used twice (created by `archive.py`) |
 | `config.json` | voice engine, voice, speed, resolution, subtitles, music, duration bounds |
 
-`plans/*.md`, `topics/backlog.md` and `topics/archive.md` are your channel's content: they stay local
-(`.gitignore`). `plans/example-plan.md` and `topics/*.example.md` show their format.
+`plans/*.md`, `topics/backlog.md`, `topics/archive.md` and the scripts in `weeks/` are your channel's content:
+they stay local (`.gitignore`). `plans/example-plan.md`, `topics/*.example.md` and `weeks/example/` show their format.
 
 ### `channel/language.json`
 ```json
@@ -91,7 +91,7 @@ Claude never publishes anything itself.
 
 ## Using it without Claude
 ```powershell
-.venv\Scripts\python.exe make_short.py weeks\2026-W49\01-pathfinder.json   # one script
+.venv\Scripts\python.exe make_short.py weeks\example\01-pathfinder.json  # one script (the example)
 .venv\Scripts\python.exe make_short.py weeks\2026-W49 weeks\2026-W50        # whole weeks
 .venv\Scripts\python.exe make_short.py weeks\2026-W49 --voice am_michael    # try another Kokoro voice
 ```
@@ -133,7 +133,7 @@ and `tada` (Llama community licence) are refused, and `voicebox_server.ps1` neve
 channel/      channel settings (language, identity, domains, schedule, rules, media)
 topics/       topic pool (backlog.md), archive of used topics (archive.md)
 plans/        monthly plans
-weeks/        JSON scripts, one ISO week per folder
+weeks/        JSON scripts, one ISO week per folder (local); weeks/example/ is committed
 src/          voice (voice.py, tts_chatterbox.py, tts_voicebox.py, timing.py), images (images.py), subtitles (subtitles.py), rendering (render.py)
 voicebox/     Voicebox (git submodule, optional)
 make_short.py entry point

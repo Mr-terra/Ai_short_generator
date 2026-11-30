@@ -108,6 +108,8 @@ def cmd_sync():
     rows = load()
     for f in sorted((ROOT / "weeks").glob("*/*.json")):
         week, ep = f.parent.name, f.name[:2]
+        if not re.fullmatch(r"\d{4}-W\d{2}", week):  # weeks/example and other non-week folders
+            continue
         rel = f.relative_to(ROOT).as_posix()
         row = next((r for r in rows if r["week"] == week and r["ep"] == ep), None)
         if row is None:

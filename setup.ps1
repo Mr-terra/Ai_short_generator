@@ -104,4 +104,4 @@ if ($LASTEXITCODE -ne 0) { Fail "Voice test failed. If the error mentions espeak
 Ok "Voice test written to output\test_voice.wav"
 
 Write-Host "`nSetup complete. Try:" -ForegroundColor Green
-Write-Host "  .venv\Scripts\python.exe make_short.py weeks\2026-W49\01-pathfinder.json"
+Write-Host "  .venv\Scripts\python.exe make_short.py weeks\example\01-pathfinder.json"

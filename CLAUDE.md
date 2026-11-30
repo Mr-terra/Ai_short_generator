@@ -31,7 +31,8 @@ Before each workflow, re-read the relevant files in `channel/` and apply them:
 - `topics/backlog.md`: pool of themes and topics. Expand it when it drops below 5 themes.
   If missing, create it from `topics/backlog.example.md`.
 - Channel content stays local (in .gitignore, never committed): `plans/*.md`, `topics/backlog.md`,
-  `topics/archive.md`. Only the examples (`plans/example-plan.md`, `topics/*.example.md`) are in git.
+  `topics/archive.md`, `weeks/*`. Only the examples (`plans/example-plan.md`, `topics/*.example.md`,
+  `weeks/example/`) are in git.
 - `topics/archive.md`: every topic ever planned, written or published (status column). Never reuse
   a topic listed there. Managed with `archive.py` (`check`, `add`, `sync`, `publish`, `list`).
 - `plans/YYYY-MM.md`: monthly plan (weeks, themes, topics, news, facts to check,
@@ -107,7 +108,7 @@ Stop at the first error and explain it before continuing.
 3. **If FFmpeg is missing**: propose `winget install Gyan.FFmpeg` (ask first), then ask the user
    to restart VS Code to reload the PATH.
 4. **If an error mentions espeak**: propose installing espeak-ng (`winget search espeak`).
-5. **Production test**: `.venv/Scripts/python.exe make_short.py weeks/2026-W49/01-pathfinder.json`,
+5. **Production test**: `.venv/Scripts/python.exe make_short.py weeks/example/01-pathfinder.json`,
    then report the duration and the path of the video.
 6. **Summary**: one line per step (OK / problem / action for the user).
 
