@@ -60,6 +60,7 @@ Kokoro voices exist for English, Spanish, French, Hindi, Italian, Japanese, Port
 | `voice`, `lang_code` | Kokoro voice (`bm_george` = British male) and language (`a` US English, `b` UK English, `e` es, `f` fr, `h` hi, `i` it, `j` ja, `p` pt-br, `z` zh) |
 | `speed` | voice speed (1.0 = normal; Kokoro only) |
 | `pause_marker` | silence (s) inserted by a `[pause]` marker in a narration, e.g. before the call to action |
+| `sentence_pause` | micro pause (s) added automatically between sentences (`. ! ? …` followed by a new sentence); 0 = off |
 | `voicebox_url`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`, `voicebox_seed`, `voicebox_instruct` | Voicebox server, voice profile name, engine, language code, fixed seed (keeps a designed voice identical across scenes), optional delivery instruction |
 | `width`, `height`, `fps` | video format |
 | `zoom` | amplitude of the slow zoom on images |

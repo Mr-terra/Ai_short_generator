@@ -12,6 +12,10 @@ SR = 24000
 PAUSE = 0.25  # silence after each scene (seconds)
 # "[pause]" or "[pause=1.2]" inside a narration inserts a silence (default: config "pause_marker").
 PAUSE_RE = re.compile(r"\[pause(?:=([\d.]+))?\]", re.I)
+# End of sentence (. ! ? …) followed by a new sentence: gets an automatic micro pause
+# (config "sentence_pause", seconds). Engines alone barely breathe between short sentences.
+SENTENCE_END_RE = re.compile(r"(\S+[.!?…]+[\"'”’)]*)\s+(?=[\"“‘(]?[A-Z0-9])")
+ABBREVIATIONS = {"mr.", "mrs.", "ms.", "dr.", "st.", "vs.", "no.", "jr.", "sr.", "prof.", "e.g.", "i.e."}
 _pipelines = {}
 
 
@@ -46,6 +50,20 @@ def strip_markers(text):
     return " ".join(PAUSE_RE.sub(" ", text).split())
 
 
+def add_sentence_pauses(text, cfg):
+    """Insert "[pause=X]" between sentences (X = config "sentence_pause"; 0 or missing = off)."""
+    gap = cfg.get("sentence_pause", 0)
+    if not gap:
+        return text
+
+    def rep(m):
+        if m.group(1).lower().lstrip("\"'“‘(") in ABBREVIATIONS:
+            return m.group(0)
+        return f"{m.group(1)} [pause={gap}] "
+
+    return SENTENCE_END_RE.sub(rep, text)
+
+
 def _engine(cfg):
     engine = cfg.get("tts", "kokoro")
     if engine == "kokoro":
@@ -63,6 +81,19 @@ def _resample(audio, sr):
     return np.interp(x, np.arange(len(audio)), audio).astype(np.float32)
 
 
+def _trim(audio, words, keep=0.06, threshold=0.01):
+    """Cut the engine's own leading/trailing silence (Kokoro pads ~0.35 s / ~0.55 s per call),
+    so pauses come only from [pause] markers and sentence_pause. Word times are shifted."""
+    loud = np.where(np.abs(audio) > threshold)[0]
+    if not len(loud):
+        return audio, words
+    a = max(0, loud[0] - int(keep * SR))
+    b = min(len(audio), loud[-1] + int(keep * SR))
+    shift, end = a / SR, (b - a) / SR
+    words = [(t, max(0.0, s - shift), min(end, e - shift)) for t, s, e in words]
+    return audio[a:b], words
+
+
 def synth(text, cfg, out_path):
     """Generate the voice for one scene and write a .wav.
 
@@ -70,6 +101,7 @@ def synth(text, cfg, out_path):
     timed from the start of the scene.
     """
     fn = _engine(cfg)
+    text = add_sentence_pauses(text, cfg)
     # Split on [pause] markers: parts are spoken separately, with a silence in between
     pieces, pauses, last = [], [], 0
     for m in PAUSE_RE.finditer(text):
@@ -82,7 +114,7 @@ def synth(text, cfg, out_path):
     for i, piece in enumerate(pieces):
         if piece.strip():
             audio, sr, w = fn(piece.strip(), cfg)
-            audio = _resample(audio.astype(np.float32), sr)
+            audio, w = _trim(_resample(audio.astype(np.float32), sr), w)
             words += [(t, s + offset, e + offset) for t, s, e in w]
             chunks.append(audio)
             offset += len(audio) / SR
