@@ -1,0 +1,56 @@
+{
+  "title": "The Bug That Kept Rebooting a Spacecraft on Mars",
+  "description": "July 1997: days after landing, NASA's Mars Pathfinder started resetting itself. The culprit was priority inversion, a classic real-time software trap, fixed from Earth with a single setting. Sources: NASA, and the account of JPL flight software lead Glenn Reeves.",
+  "hashtags": [
+    "#Shorts",
+    "#embedded",
+    "#NASA",
+    "#Mars",
+    "#RTOS",
+    "#programming"
+  ],
+  "sources": [
+    "https://science.nasa.gov/mission/mars-pathfinder/",
+    "https://www.nasa.gov/image-article/july-4-1997-sojourner-arrives-red-planet/",
+    "https://www.cs.unc.edu/~anderson/teach/comp790/papers/mars_pathfinder_long_version.html",
+    "https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html"
+  ],
+  "scenes": [
+    {
+      "narration": "July 4th, 1997. Pathfinder bounces onto Mars on airbags. Days later, it starts rebooting. Again. And again.",
+      "image_query": "Mars Pathfinder airbags",
+      "image": null
+    },
+    {
+      "narration": "Each reset wipes precious data. Is the hardware dying... or is the software fighting itself?",
+      "image_query": "Jet Propulsion Laboratory mission control",
+      "image": null
+    },
+    {
+      "narration": "The lander runs VxWorks, a real-time operating system where every task has a priority. The data bus manager ranks high. A weather task, low.",
+      "image_query": "Mars Pathfinder meteorology mast",
+      "image": null
+    },
+    {
+      "narration": "They share the bus through a mutex, a lock only one task can hold. The weather task grabs it, but medium-priority jobs keep cutting in.",
+      "image_query": "Sojourner rover Yogi rock",
+      "image_pick": 1,
+      "image": null
+    },
+    {
+      "narration": "The bus task is left waiting. A watchdog sees it stall and resets everything. This is priority inversion.",
+      "image_query": "Mars surface Ares Vallis",
+      "image": null
+    },
+    {
+      "narration": "On Earth, a replica reproduces the bug in under eighteen hours. The cure: priority inheritance. Whoever holds the lock borrows the urgent priority, and lets go.",
+      "image_query": "Sojourner rover testing JPL",
+      "image": null
+    },
+    {
+      "narration": "The fix is sent to Mars. The resets stop. The killer? A switch nobody flipped. Follow for the next one.",
+      "image_query": "Mars sunset Pathfinder",
+      "image": null
+    }
+  ]
+}

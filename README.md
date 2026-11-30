@@ -1,0 +1,118 @@
+# AI Short Generator
+
+A vertical short-video generator (YouTube Shorts, Reels, TikTok) driven by **Claude Code**:
+Claude picks the topics, writes and fact-checks the scripts, then the project renders the videos
+locally (synthetic voice, images, word-synced subtitles, editing).
+
+The bundled example is an English-language channel about embedded software ("Neuron & Node").
+Everything is configurable in `channel/` so you can build your own channel.
+
+## What the pipeline does
+1. **Voice**: [Kokoro](https://github.com/hexgrad/kokoro) locally (NVIDIA GPU or CPU), with per-word timestamps.
+   Optional: any commercially licensed engine of [Voicebox](https://github.com/jamiepine/voicebox).
+2. **Images**: automatic search and download from the [NASA Image Library](https://images.nasa.gov),
+   or your own images.
+3. **Rendering**: 1080×1920, slow zoom, vignette, subtitles synced word by word with the current
+   word highlighted (up to 2 lines), optional music.
+4. **Output**: `output/<week>/<script>/<script>.mp4` + `upload.txt` (title, description, hashtags).
+
+## Requirements
+- Windows 10/11 (the Python code is portable, but `setup.ps1` and default paths target Windows).
+- **Python 3.10 to 3.12** (Kokoro does not support 3.13).
+- **FFmpeg** in the PATH: `winget install Gyan.FFmpeg`.
+- Recommended: an NVIDIA GPU. Without one, the voice is generated on CPU (slower).
+- [Claude Code](https://claude.com/claude-code) (VS Code or terminal) to write the scripts.
+
+## Installation
+```powershell
+git clone --recurse-submodules https://github.com/Mr-terra/Ai_short_generator.git
+cd Ai_short_generator
+powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+Or, in Claude Code: **"Install the project"**.
+
+## Configure your channel
+| File | Edit it to… |
+|---|---|
+| `channel/language.json` | choose the language Claude talks to you in, and the language of the videos |
+| `channel/channel.md` | name, audience, tone, duration and word count |
+| `channel/domains.md` | the domains / topics covered |
+| `channel/schedule.md` | the number of videos per week, the news episode |
+| `channel/script-structure.md` | the narrative skeleton of the scripts |
+| `channel/editorial-rules.md` | accuracy rules and preferred sources |
+| `channel/media.md` | allowed sources of images, music, voices and their licences |
+| `topics/backlog.md` | your pool of themes and topics |
+| `topics/published.md` | what is already published (empty it for a new channel) |
+| `config.json` | voice engine, voice, speed, resolution, subtitles, music, duration bounds |
+
+### `channel/language.json`
+```json
+{ "conversation_language": "French", "video_language": "English" }
+```
+The voice must speak `video_language`: `make_short.py` warns if it does not.
+Kokoro voices exist for English, Spanish, French, Hindi, Italian, Japanese, Portuguese and Chinese
+([voice list](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)).
+
+### `config.json`
+| Key | Purpose |
+|---|---|
+| `tts` | `"kokoro"` (default) or `"voicebox"` |
+| `voice`, `lang_code` | Kokoro voice (`bm_george` = British male) and language (`a` US English, `b` UK English, `e` es, `f` fr, `h` hi, `i` it, `j` ja, `p` pt-br, `z` zh) |
+| `speed` | voice speed (1.0 = normal; Kokoro only) |
+| `voicebox_url`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`, `voicebox_instruct` | Voicebox server, voice profile name, engine, language code, optional delivery instruction |
+| `width`, `height`, `fps` | video format |
+| `zoom` | amplitude of the slow zoom on images |
+| `font`, `font_size` | subtitle font (.ttf path) and size |
+| `sub_max_lines`, `sub_position`, `sub_uppercase` | subtitle lines (max), vertical position (0-1), uppercase |
+| `sub_color`, `sub_highlight`, `sub_box_opacity`, `sub_stroke` | text colour, current-word colour, background box opacity, outline width |
+| `music`, `music_volume` | path to a track in `assets/music/` (or `null`) and its volume |
+| `min_duration`, `max_duration` | duration bounds reported at render time (seconds) |
+
+## Using it with Claude Code
+Open the folder in Claude Code and ask (in your conversation language):
+1. **"Plan the month"**: Claude proposes themes, topics and news items, then writes `plans/YYYY-MM.md`.
+2. **"Write the scripts"**: Claude researches sources and writes `weeks/YYYY-Www/NN-slug.json`.
+3. **"Review"**: critical proofreading (facts, duration, varied hooks).
+4. **"Produce the month"**: renders the videos.
+
+Claude never publishes anything itself.
+
+## Using it without Claude
+```powershell
+.venv\Scripts\python.exe make_short.py weeks\2026-W49\01-pathfinder.json   # one script
+.venv\Scripts\python.exe make_short.py weeks\2026-W49 weeks\2026-W50        # whole weeks
+.venv\Scripts\python.exe make_short.py weeks\2026-W49 --voice am_michael    # try another Kokoro voice
+```
+Script format: see `CLAUDE.md`, section "Script JSON format".
+
+## Optional: Voicebox voices
+[Voicebox](https://github.com/jamiepine/voicebox) (MIT) is included as a git submodule in `voicebox/`.
+1. Install and start Voicebox (see its README: Windows installer, or `python -m backend.main`).
+2. Create a voice profile in Voicebox with a commercially licensed engine.
+3. `.venv\Scripts\python.exe -m pip install -r requirements-voicebox.txt` (faster-whisper, for subtitle timing).
+4. In `config.json`: `"tts": "voicebox"`, and set `voicebox_profile`, `voicebox_engine`, `voicebox_language`.
+
+Only engines whose weights allow commercial use are accepted: `kokoro`, `qwen`, `qwen_custom_voice`,
+`qwen_voice_design`, `luxtts`, `chatterbox`, `chatterbox_turbo`. `omnivoice` (CC-BY-NC, non-commercial)
+and `tada` (Llama community licence) are refused.
+
+## Licences and rights
+- This project: MIT (`LICENSE`).
+- Montserrat font: SIL Open Font License (`assets/fonts/OFL.txt`).
+- Kokoro-82M weights: Apache-2.0.
+- NASA images: generally not copyrighted, but check each one (credits in `cache/images/*.txt`).
+- Music: use the YouTube Audio Library or music you own the rights to. No music is shipped.
+- Cloned voices: only your own voice, or one you have written permission to use.
+
+## Structure
+```
+channel/      channel settings (language, identity, domains, schedule, rules, media)
+topics/       topic pool, published topics
+plans/        monthly plans
+weeks/        JSON scripts, one ISO week per folder
+src/          voice (voice.py, tts_voicebox.py), images (images.py), subtitles (subtitles.py), rendering (render.py)
+voicebox/     Voicebox (git submodule, optional)
+make_short.py entry point
+config.json   technical settings
+setup.ps1     installation
+```

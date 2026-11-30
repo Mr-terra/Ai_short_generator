@@ -1,0 +1,12 @@
+output/
+cache/
+.venv/
+__pycache__/
+*.pyc
+
+# Music is not redistributed: add your own YouTube Audio Library files locally
+assets/music/*
+!assets/music/.gitkeep
+
+# Local Claude Code settings
+.claude/settings.local.json
