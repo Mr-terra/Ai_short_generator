@@ -113,3 +113,11 @@ Stop at the first error and explain it before continuing.
 - Ask before installing system software (winget).
 - Do not change `config.json` without the user's agreement.
 - Never invent the content of code files: if they are empty, report it.
+
+## Git
+- After each major change, make a commit with a clear message describing what changed and why.
+  Major change = new feature, change to the pipeline code, to `config.json`, to the `channel/`
+  settings or to `CLAUDE.md`, a finished batch of scripts (e.g. a week), or a new monthly plan.
+  Typo-level edits can be grouped into the next commit.
+- Never commit generated or local files (`output/`, `cache/`, `.venv/`, music, secrets).
+- Push to `origin` only when the user asks.
