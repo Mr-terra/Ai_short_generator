@@ -134,6 +134,8 @@ weeks/        JSON scripts, one ISO week per folder
 src/          voice (voice.py, tts_chatterbox.py, tts_voicebox.py, timing.py), images (images.py), subtitles (subtitles.py), rendering (render.py)
 voicebox/     Voicebox (git submodule, optional)
 make_short.py entry point
+plan_month.py planning facts for a month (ISO weeks, backlog, closings used); used by the plan-month skill
+.claude/skills/plan-month/  Claude Code skill: the "Plan the month" pipeline
 config.json   technical settings
 setup.ps1     installation
 voicebox_server.ps1  Voicebox server setup + start (optional)

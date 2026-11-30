@@ -55,7 +55,9 @@ Before each workflow, re-read the relevant files in `channel/` and apply them:
 Follow the "Installation" section below.
 
 ### "Plan the month"
-1. Read `channel/`, `topics/backlog.md` and `topics/published.md`.
+Detailed pipeline: the `plan-month` skill (`.claude/skills/plan-month/SKILL.md`, or `/plan-month YYYY-MM`).
+1. Run `.venv/Scripts/python.exe plan_month.py YYYY-MM` (ISO weeks, existing scripts, available
+   themes, backlog health, closings used), then read `channel/`, `topics/backlog.md` and `topics/published.md`.
 2. List the ISO weeks of the publishing month.
 3. Propose a theme + the topics of each week according to `channel/schedule.md`,
    respecting audience and variety (`channel/channel.md`, `channel/domains.md`).
