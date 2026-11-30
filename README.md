@@ -48,7 +48,7 @@ Chatterbox runs best on an NVIDIA GPU; on CPU, set `"tts": "kokoro"` for speed.
 | `channel/editorial-rules.md` | accuracy rules and preferred sources |
 | `channel/media.md` | allowed sources of images, music, voices and their licences |
 | `topics/backlog.md` | your pool of themes and topics |
-| `topics/published.md` | what is already published (empty it for a new channel) |
+| `topics/archive.md` | every topic already planned, written or published, so none is used twice (empty its table for a new channel) |
 | `config.json` | voice engine, voice, speed, resolution, subtitles, music, duration bounds |
 
 ### `channel/language.json`
@@ -128,12 +128,13 @@ and `tada` (Llama community licence) are refused, and `voicebox_server.ps1` neve
 ## Structure
 ```
 channel/      channel settings (language, identity, domains, schedule, rules, media)
-topics/       topic pool, published topics
+topics/       topic pool (backlog.md), archive of used topics (archive.md)
 plans/        monthly plans
 weeks/        JSON scripts, one ISO week per folder
 src/          voice (voice.py, tts_chatterbox.py, tts_voicebox.py, timing.py), images (images.py), subtitles (subtitles.py), rendering (render.py)
 voicebox/     Voicebox (git submodule, optional)
 make_short.py entry point
+archive.py    topic archive: check duplicates, add, sync, mark published
 plan_month.py planning facts for a month (ISO weeks, backlog, closings used); used by the plan-month skill
 .claude/skills/plan-month/  Claude Code skill: the "Plan the month" pipeline
 config.json   technical settings

@@ -29,7 +29,8 @@ Before each workflow, re-read the relevant files in `channel/` and apply them:
 
 ## Content files
 - `topics/backlog.md`: pool of themes and topics. Expand it when it drops below 5 themes.
-- `topics/published.md`: topics already published. Never reuse a topic listed here.
+- `topics/archive.md`: every topic ever planned, written or published (status column). Never reuse
+  a topic listed there. Managed with `archive.py` (`check`, `add`, `sync`, `publish`, `list`).
 - `plans/YYYY-MM.md`: monthly plan (weeks, themes, topics, news, facts to check,
   explained concepts, images to look for).
 - `weeks/YYYY-Www/NN-slug.json`: one script per file, named according to `channel/schedule.md`.
@@ -57,19 +58,23 @@ Follow the "Installation" section below.
 ### "Plan the month"
 Detailed pipeline: the `plan-month` skill (`.claude/skills/plan-month/SKILL.md`, or `/plan-month YYYY-MM`).
 1. Run `.venv/Scripts/python.exe plan_month.py YYYY-MM` (ISO weeks, existing scripts, available
-   themes, backlog health, closings used), then read `channel/`, `topics/backlog.md` and `topics/published.md`.
+   themes, backlog health, closings used), then read `channel/`, `topics/backlog.md` and `topics/archive.md`.
+   Run `archive.py check "..."` on every candidate topic, including news items.
 2. List the ISO weeks of the publishing month.
 3. Propose a theme + the topics of each week according to `channel/schedule.md`,
    respecting audience and variety (`channel/channel.md`, `channel/domains.md`).
 4. If `channel/schedule.md` includes a news episode: research the previous month's news
    with WebSearch and propose 6 to 8 candidates (what, when, why it matters, source).
-5. Wait for validation, then create `plans/YYYY-MM.md`.
+5. Wait for validation, then create `plans/YYYY-MM.md` and add every topic to the archive
+   (`archive.py add YYYY-Www NN "Topic" "Subject 1, Subject 2"`, status planned).
 
 ### "Write the scripts"
 1. Work one week at a time, so as not to exhaust the subscription usage limits.
 2. Research each topic with WebSearch according to `channel/editorial-rules.md`.
 3. Write the week's JSON files according to `channel/script-structure.md` and `channel/channel.md`.
 4. Count the words of each script and check they are within the range of `channel/channel.md`.
+   Then run `archive.py sync` (marks the week's topics as written). If a topic changes while
+   writing, `archive.py check` the new one and fix its row in `topics/archive.md`.
 5. In the monthly plan, for each script: the 3 most important facts to check with their source,
    the facts dropped, and the technical concepts explained in one sentence (conversation language).
 6. Add the script's call to action to the plan's "Closings used" list (no repeats within a month).
@@ -86,7 +91,7 @@ Fix and summarize the changes.
 2. Report scenes without an image, durations outside the bounds (`config.json`) or errors,
    and propose a fix.
 3. Never publish anything yourself. Once the user confirms publication,
-   add the topics to `topics/published.md`.
+   run `.venv/Scripts/python.exe archive.py publish YYYY-Www [NN ...]`.
 
 ## Installation
 When the user asks to install the project (or on the first session), proceed in order.

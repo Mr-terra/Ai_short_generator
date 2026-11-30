@@ -11,7 +11,7 @@ Project pipeline for the CLAUDE.md workflow "Plan the month". Talk to the user i
 ## 1. Gather the facts
 1. Run `.venv/Scripts/python.exe plan_month.py YYYY-MM`. It prints the ISO weeks of the month
    (a week belongs to the month holding its Thursday), the scripts already written, the backlog
-   themes with published topics flagged, the backlog health and the closings already used.
+   themes with archived topics flagged (`topics/archive.md`), the backlog health and the closings already used.
 2. Re-read `channel/channel.md`, `channel/domains.md`, `channel/schedule.md`,
    `channel/editorial-rules.md`, `channel/script-structure.md`.
    If one is empty or missing, stop and ask the user to fill it.
@@ -21,7 +21,8 @@ Project pipeline for the CLAUDE.md workflow "Plan the month". Talk to the user i
   Keep themes and topics already started (existing `weeks/` scripts).
 - Variety (`channel/domains.md`): no two consecutive weeks in the same domain; one domain at most
   2 weeks in the month. At most one "(advanced)" topic per week (`channel/channel.md`).
-- Never a topic listed in `topics/published.md`.
+- Never a topic already in `topics/archive.md` (planned, written or published). Check every
+  candidate, news items included: `.venv/Scripts/python.exe archive.py check "topic" "other topic"`.
 - Order topics inside a week as a small arc (easiest hook first, advanced one last or 3rd).
 - Seasonal fit is a bonus (holidays, anniversaries of the events, launches), never at the cost of variety.
 - Quick-check each topic: a true story with suspense and a technical core, at least 2 reliable
@@ -49,6 +50,10 @@ Present to the user, in `conversation_language`, compactly:
    `### NN — title` with the target file `weeks/YYYY-Www/NN-slug.json` and the fields
    "Facts to check", "Dropped", "Concepts explained" left as `_to fill when writing_`.
    Add "Images to look for" where NASA has nothing relevant.
-2. Update `topics/backlog.md`: add validated new themes; mark planned topics with `📅 YYYY-Www`.
-3. Commit: "Plan YYYY-MM: themes, topics and news picks" (CLAUDE.md git rules). Do not push.
-4. Suggest the next step: "Write the scripts" for the first week.
+2. Archive every planned topic (themed and news):
+   `.venv/Scripts/python.exe archive.py add YYYY-Www NN "Topic" "Key subject, other key subject"`.
+   Subjects = proper names of the mission, device, event, malware... (they drive duplicate detection).
+   A refusal means a duplicate: pick another topic.
+3. Update `topics/backlog.md`: add validated new themes; mark planned topics with `📅 YYYY-Www`.
+4. Commit: "Plan YYYY-MM: themes, topics and news picks" (CLAUDE.md git rules). Do not push.
+5. Suggest the next step: "Write the scripts" for the first week.
