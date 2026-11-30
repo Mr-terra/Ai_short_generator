@@ -84,9 +84,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("targets", nargs="+", help=".json files or week folders")
     ap.add_argument("--voice", help="override the voice from config.json (for testing)")
+    ap.add_argument("--config", default="config.json", help="use another config file (for testing)")
     args = ap.parse_args()
 
-    cfg = json.loads(Path("config.json").read_text(encoding="utf-8-sig"))
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
     if args.voice:
         cfg["voice"] = args.voice
 

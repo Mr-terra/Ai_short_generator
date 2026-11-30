@@ -103,12 +103,14 @@ Stop at the first error and explain it before continuing.
 
 ### Optional: Voicebox voices
 `voicebox/` is a git submodule pointing to https://github.com/jamiepine/voicebox (MIT).
-1. `git submodule update --init` if the folder is empty.
-2. Install and start Voicebox (Windows installer from the Voicebox README, or its backend).
-3. In Voicebox, create a voice profile with a commercially licensed engine (see `channel/media.md`).
+1. Python 3.12 is required for the Voicebox server (`winget install -e --id Python.Python.3.12`, ask first).
+2. Start the server in the background: `powershell -ExecutionPolicy Bypass -File voicebox_server.ps1`
+   (first run installs it), then wait for `GET http://127.0.0.1:17493/health`.
+3. Voice profiles: `GET /profiles`; create one with `POST /profiles` using a commercially licensed engine
+   (see `channel/media.md`), download its model with `POST /models/download`.
 4. `.venv/Scripts/python.exe -m pip install -r requirements-voicebox.txt` (faster-whisper, for subtitle timing).
-5. In `config.json`: `"tts": "voicebox"`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`
-   (ask the user before changing `config.json`).
+5. Test without touching `config.json`: copy it, set `"tts": "voicebox"` and the `voicebox_*` keys,
+   and run `make_short.py ... --config <copy>`. Change `config.json` only with the user's agreement.
 
 ## Technical rules
 - Run commands from the project root.

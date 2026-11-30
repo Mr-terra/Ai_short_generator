@@ -60,7 +60,7 @@ Kokoro voices exist for English, Spanish, French, Hindi, Italian, Japanese, Port
 | `voice`, `lang_code` | Kokoro voice (`bm_george` = British male) and language (`a` US English, `b` UK English, `e` es, `f` fr, `h` hi, `i` it, `j` ja, `p` pt-br, `z` zh) |
 | `speed` | voice speed (1.0 = normal; Kokoro only) |
 | `pause_marker` | silence (s) inserted by a `[pause]` marker in a narration, e.g. before the call to action |
-| `voicebox_url`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`, `voicebox_instruct` | Voicebox server, voice profile name, engine, language code, optional delivery instruction |
+| `voicebox_url`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`, `voicebox_seed`, `voicebox_instruct` | Voicebox server, voice profile name, engine, language code, fixed seed (keeps a designed voice identical across scenes), optional delivery instruction |
 | `width`, `height`, `fps` | video format |
 | `zoom` | amplitude of the slow zoom on images |
 | `font`, `font_size` | subtitle font (.ttf path) and size |
@@ -88,14 +88,26 @@ Script format: see `CLAUDE.md`, section "Script JSON format".
 
 ## Optional: Voicebox voices
 [Voicebox](https://github.com/jamiepine/voicebox) (MIT) is included as a git submodule in `voicebox/`.
-1. Install and start Voicebox (see its README: Windows installer, or `python -m backend.main`).
-2. Create a voice profile in Voicebox with a commercially licensed engine.
-3. `.venv\Scripts\python.exe -m pip install -r requirements-voicebox.txt` (faster-whisper, for subtitle timing).
-4. In `config.json`: `"tts": "voicebox"`, and set `voicebox_profile`, `voicebox_engine`, `voicebox_language`.
+1. Install Python 3.12 (`winget install -e --id Python.Python.3.12`): the Voicebox server requires exactly 3.12.
+2. `powershell -ExecutionPolicy Bypass -File voicebox_server.ps1`: installs the server on first run
+   (its own venv in `voicebox/backend/venv`, data in `cache/voicebox-data`) and starts it on
+   http://127.0.0.1:17493. Keep this terminal open.
+3. Create a voice profile (API docs at http://127.0.0.1:17493/docs), for example a voice designed
+   from a description, without cloning anyone:
+   ```powershell
+   curl.exe -X POST http://127.0.0.1:17493/profiles -H "Content-Type: application/json" -d '{\"name\":\"Storyteller\",\"language\":\"en\",\"voice_type\":\"designed\",\"default_engine\":\"qwen_voice_design\",\"design_prompt\":\"A deep, calm British male documentary narrator\"}'
+   curl.exe -X POST http://127.0.0.1:17493/models/download -H "Content-Type: application/json" -d '{\"model_name\":\"qwen-voice-design-1.7B\"}'
+   ```
+4. `.venv\Scripts\python.exe -m pip install -r requirements-voicebox.txt` (faster-whisper, for subtitle timing).
+5. In `config.json`: `"tts": "voicebox"`, `voicebox_profile`, `voicebox_engine`, `voicebox_language`, and a fixed
+   `voicebox_seed` so a designed voice stays the same on every scene.
+
+Voicebox voices are usually slower than Kokoro at speed 1.1 (`speed` does not apply): re-measure the words per
+second and adjust the word range in `channel/channel.md`.
 
 Only engines whose weights allow commercial use are accepted: `kokoro`, `qwen`, `qwen_custom_voice`,
 `qwen_voice_design`, `luxtts`, `chatterbox`, `chatterbox_turbo`. `omnivoice` (CC-BY-NC, non-commercial)
-and `tada` (Llama community licence) are refused.
+and `tada` (Llama community licence) are refused, and `voicebox_server.ps1` never installs them.
 
 ## Licences and rights
 - This project: MIT (`LICENSE`).
@@ -116,4 +128,5 @@ voicebox/     Voicebox (git submodule, optional)
 make_short.py entry point
 config.json   technical settings
 setup.ps1     installation
+voicebox_server.ps1  Voicebox server setup + start (optional)
 ```

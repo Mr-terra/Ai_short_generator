@@ -27,6 +27,7 @@ COMMERCIAL_OK = {
 # Refused: "omnivoice" (CC-BY-NC, non-commercial), "tada" (Llama community licence, extra terms).
 
 _whisper = None
+_warned_speed = False
 
 
 def _url(cfg, path):
@@ -106,12 +107,16 @@ def synth(text, cfg):
                            f"monetization. Use one of: {', '.join(COMMERCIAL_OK)}")
     lang = cfg.get("voicebox_language", "en")
     payload = {"profile_id": _profile_id(cfg), "text": text, "language": lang, "engine": engine}
+    if cfg.get("voicebox_seed") is not None:  # same seed = same designed voice on every scene
+        payload["seed"] = int(cfg["voicebox_seed"])
     if cfg.get("voicebox_instruct"):
         payload["instruct"] = cfg["voicebox_instruct"]
     wav = _request(cfg, "/generate/stream", payload)
     audio, sr = sf.read(io.BytesIO(wav), dtype="float32")
     if audio.ndim > 1:
         audio = audio.mean(axis=1)
-    if cfg.get("speed", 1.0) != 1.0:
+    global _warned_speed
+    if cfg.get("speed", 1.0) != 1.0 and not _warned_speed:
         print("  [i] speed is ignored by Voicebox engines")
+        _warned_speed = True
     return audio, sr, _timestamps(audio, sr, text, lang)
